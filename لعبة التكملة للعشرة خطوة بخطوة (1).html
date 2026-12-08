@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لعبة التكملة للعشرة خطوة بخطوة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* تنسيق الخط والواجهة المخصصة لطلاب الصف الثالث الابتدائي */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 58%, #060a14 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    .game-btn {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.15s ease;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .game-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .game-btn:active {
+      transform: translateY(3px) scale(0.98);
+    }
+
+    .btn-sky-3d {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      box-shadow: 0 5px 0 #0369a1, 0 10px 20px rgba(2, 132, 199, 0.3);
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      color: #ffffff;
+    }
+
+    .btn-gold-3d {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      box-shadow: 0 5px 0 #92400e, 0 10px 20px rgba(217, 119, 6, 0.3);
+      border: 1px solid rgba(254, 243, 199, 0.5);
+      color: #0f172a;
+    }
+
+    .btn-emerald-3d {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      box-shadow: 0 5px 0 #065f46, 0 10px 20px rgba(5, 150, 105, 0.3);
+      border: 1px solid rgba(167, 243, 208, 0.45);
+      color: #06281e;
+    }
+
+    .btn-neutral-3d {
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      box-shadow: 0 4px 0 #0f172a, 0 8px 16px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #f1f5f9;
+    }
+
+    @keyframes shakeSoft {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .shake-soft {
+      animation: shakeSoft 0.38s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-slate-900">
+  <div class="min-h-screen flex flex-col justify-between max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- الشريط العلوي -->
+    <header class="bg-slate-800/85 border border-slate-700/80 rounded-3xl p-3.5 sm:p-5 shadow-xl mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-2xl font-black text-white">
+            كم باقي وتصير عشرة؟ • لعبة الصف الثالث
+          </h1>
+          <p class="text-xs sm:text-sm text-sky-300 font-bold mt-0.5">
+            نتعلم الضرب من ٦×٦ إلى ٩×٩ خطوة بخطوة بالأرقام الشرقية • بإشراف المعلمة: فاطمة شنيمر
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="startExamBtn"
+            type="button"
+            class="game-btn btn-gold-3d py-1.5 px-3 rounded-2xl text-xs sm:text-sm font-black flex items-center gap-1"
+          >
+            <span>📝</span>
+            <span>الاختبار النهائي (٥)</span>
+          </button>
+          <div class="bg-slate-900 border border-slate-700 rounded-2xl px-3 py-1.5 text-xs sm:text-sm font-extrabold">
+            <span class="text-amber-400" id="starsCount">٠</span>
+            <span class="text-slate-400">نجمة</span>
+          </div>
+          <button
+            id="soundBtn"
+            type="button"
+            aria-label="تبديل الصوت"
+            class="game-btn btn-neutral-3d w-10 h-10 rounded-2xl flex items-center justify-center text-amber-300 font-black"
+          >
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- أزرار اختيار الجملة والبدء بالمدخل الموصى به -->
+      <div class="mt-4 pt-3.5 border-t border-slate-700/70">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <span class="text-xs sm:text-sm font-extrabold text-slate-300">اختر جملة الضرب:</span>
+          <div class="flex items-center gap-2">
+            <button id="starterGuideBtn" type="button" class="game-btn btn-emerald-3d py-1.5 px-3 rounded-xl text-xs font-black">
+              🌱 ابدأ بـ ٨×٧ (أسهل بداية)
+            </button>
+            <button id="randomBtn" type="button" class="game-btn btn-gold-3d py-1.5 px-3 rounded-xl text-xs font-black">
+              🎲 جملة عشوائية
+            </button>
+          </div>
+        </div>
+        <div id="pairButtons" class="flex flex-wrap gap-1.5 sm:gap-2"></div>
+      </div>
+    </header>
+
+    <!-- شريط الرسائل -->
+    <div id="feedbackBox" class="hidden mb-4 rounded-2xl px-4 py-3 text-xs sm:text-sm font-extrabold border"></div>
+
+    <!-- منطقة اللعب خطوة بخطوة -->
+    <main class="flex-1 space-y-4">
+      <section class="bg-slate-800/90 border border-slate-700 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
+
+        <!-- شريط الخطوات الأربع الواضحة -->
+        <div class="grid grid-cols-4 gap-1.5 sm:gap-2.5 text-center">
+          <div id="stepPill1" class="rounded-2xl py-2 px-1.5 text-[11px] sm:text-xs font-black bg-amber-400 text-slate-950">
+            ١. الباقي للعشرة
+          </div>
+          <div id="stepPill2" class="rounded-2xl py-2 px-1.5 text-[11px] sm:text-xs font-black bg-slate-900 text-slate-400 border border-slate-700">
+            ٢. جسر الآحاد (×)
+          </div>
+          <div id="stepPill3" class="rounded-2xl py-2 px-1.5 text-[11px] sm:text-xs font-black bg-slate-900 text-slate-400 border border-slate-700">
+            ٣. جسر العشرات (−)
+          </div>
+          <div id="stepPill4" class="rounded-2xl py-2 px-1.5 text-[11px] sm:text-xs font-black bg-slate-900 text-slate-400 border border-slate-700">
+            ٤. قراءة الناتج
+          </div>
+        </div>
+
+        <!-- تنبيه الحالة الخاصة إن وجدت -->
+        <div id="specialAlert" class="hidden bg-amber-500/15 border-2 border-amber-400/70 rounded-2xl p-3 sm:p-4 text-xs sm:text-sm font-extrabold text-amber-200"></div>
+
+        <!-- المخطط البصري للجملة (يمين ← يسار، الناتج على اليسار: الآحاد يميناً والعشرات يساراً) -->
+        <div class="relative bg-slate-950/90 border border-slate-800 rounded-3xl p-3 sm:p-5 overflow-hidden">
+          <!-- طبقة الجسور والأسهم المحددة داخل إطار الجملة -->
+          <svg
+            viewBox="0 0 500 210"
+            preserveAspectRatio="none"
+            class="pointer-events-none absolute inset-0 w-full h-full z-10"
+            aria-hidden="true"
+          >
+            <defs>
+              <marker id="headOnes" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,1 L7,4 L0,7 z" fill="#34d399" />
+              </marker>
+              <marker id="headTens" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,1 L7,4 L0,7 z" fill="#38bdf8" />
+              </marker>
+            </defs>
+
+            <!-- جسر ضرب المربعين العلويين نحو الآحاد -->
+            <path
+              id="bridgeOnes"
+              d="M 445,38 C 350,18 205,18 106,112"
+              fill="none"
+              stroke="#34d399"
+              stroke-width="2.4"
+              stroke-dasharray="6,4"
+              marker-end="url(#headOnes)"
+              opacity="0.75"
+            />
+
+            <!-- جسر الطرح المتقاطع نحو العشرات -->
+            <path
+              id="bridgeTens"
+              d="M 445,148 C 365,132 320,74 256,44 C 180,55 108,104 58,154"
+              fill="none"
+              stroke="#38bdf8"
+              stroke-width="2.5"
+              stroke-dasharray="5,4"
+              marker-end="url(#headTens)"
+              opacity="0.8"
+            />
+          </svg>
+
+          <div class="relative z-20 grid grid-cols-5 items-center gap-1 sm:gap-2">
+            <!-- العامل الأول وتكملته -->
+            <div class="flex flex-col items-center gap-1.5">
+              <span class="text-[10px] sm:text-xs font-extrabold text-amber-300">باقي للعشرة</span>
+              <input
+                id="inputCompA"
+                type="text"
+                inputmode="numeric"
+                maxlength="1"
+                placeholder="؟"
+                aria-label="تكملة العدد الأول للعشرة"
+                class="w-11 h-11 sm:w-14 sm:h-14 text-center text-xl sm:text-2xl font-black rounded-xl bg-amber-500/15 border-2 border-amber-400 text-amber-300 focus:outline-none focus:border-amber-200"
+              />
+              <span class="text-emerald-300 text-sm font-black leading-none">↓</span>
+              <div
+                id="factorA"
+                class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-sky-500/20 border-2 border-sky-400 flex items-center justify-center text-2xl sm:text-4xl font-black text-white"
+              >
+                ٨
+              </div>
+            </div>
+
+            <!-- إشارات الربط -->
+            <div class="flex flex-col items-center justify-between h-full py-2">
+              <div class="pt-5">
+                <span class="text-lg sm:text-2xl font-black text-emerald-400">×</span>
+              </div>
+              <div class="my-1 flex flex-col items-center gap-1">
+                <span class="bg-sky-500/20 border border-sky-400/60 text-sky-200 px-2 py-0.5 rounded-lg text-xs font-black">
+                  ناقص −
+                </span>
+                <span id="compTimesBadge" class="bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-extrabold whitespace-nowrap">
+                  × للآحاد
+                </span>
+              </div>
+              <div class="pb-1">
+                <span class="text-xl sm:text-3xl font-black text-amber-400">×</span>
+              </div>
+            </div>
+
+            <!-- العامل الثاني وتكملته -->
+            <div class="flex flex-col items-center gap-1.5">
+              <span class="text-[10px] sm:text-xs font-extrabold text-amber-300">باقي للعشرة</span>
+              <input
+                id="inputCompB"
+                type="text"
+                inputmode="numeric"
+                maxlength="1"
+                placeholder="؟"
+                aria-label="تكملة العدد الثاني للعشرة"
+                class="w-11 h-11 sm:w-14 sm:h-14 text-center text-xl sm:text-2xl font-black rounded-xl bg-amber-500/15 border-2 border-amber-400 text-amber-300 focus:outline-none focus:border-amber-200"
+              />
+              <span class="text-emerald-300 text-sm font-black leading-none">↓</span>
+              <div
+                id="factorB"
+                class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-sky-500/20 border-2 border-sky-400 flex items-center justify-center text-2xl sm:text-4xl font-black text-white"
+              >
+                ٧
+              </div>
+            </div>
+
+            <!-- علامة يساوي -->
+            <div class="flex flex-col items-center justify-center pt-12 sm:pt-14">
+              <span class="text-2xl sm:text-3xl font-black text-slate-300">=</span>
+            </div>
+
+            <!-- الناتج على اليسار: الآحاد على اليمين والعشرات على اليسار -->
+            <div class="flex flex-col items-center gap-1.5">
+              <span class="text-[10px] sm:text-xs font-extrabold text-emerald-300">جسر الآحاد</span>
+              <div class="flex items-center justify-center gap-1 sm:gap-1.5 bg-slate-900 border-2 border-amber-400/75 rounded-2xl p-1 sm:p-1.5">
+                <div class="flex flex-col items-center">
+                  <span class="text-[9px] sm:text-[10px] font-bold text-emerald-300">آحاد</span>
+                  <input
+                    id="inputOnes"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="1"
+                    placeholder="؟"
+                    aria-label="منزلة الآحاد"
+                    class="w-10 h-10 sm:w-12 sm:h-12 text-center text-xl sm:text-2xl font-black rounded-xl bg-emerald-500/15 border border-emerald-400/70 text-emerald-300 focus:outline-none focus:border-emerald-200"
+                  />
+                </div>
+                <div class="flex flex-col items-center">
+                  <span class="text-[9px] sm:text-[10px] font-bold text-sky-300">عشرات</span>
+                  <input
+                    id="inputTens"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="1"
+                    placeholder="؟"
+                    aria-label="منزلة العشرات"
+                    class="w-10 h-10 sm:w-12 sm:h-12 text-center text-xl sm:text-2xl font-black rounded-xl bg-sky-500/15 border border-sky-400/70 text-sky-300 focus:outline-none focus:border-sky-200"
+                  />
+                </div>
+              </div>
+              <span class="text-[10px] sm:text-xs font-extrabold text-sky-300">جسر العشرات</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- صندوق اكتشاف الطرح العكسي بيد المتعلم -->
+        <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-black text-sky-300">اكتشف جملة الطرح العكسي (اختر واحدة أو كلتيهما):</span>
+            <span id="carryBadge" class="hidden bg-amber-500/20 border border-amber-400/60 text-amber-200 px-2.5 py-0.5 rounded-full text-xs font-extrabold"></span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="flex items-center justify-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl p-2 text-sm sm:text-base font-black">
+              <span id="subAFirst" class="text-white">٨</span>
+              <span class="text-sky-400">−</span>
+              <input
+                id="subAComp"
+                type="text"
+                inputmode="numeric"
+                maxlength="1"
+                placeholder="؟"
+                aria-label="تكملة العدد الثاني في الطرح الأول"
+                class="w-9 h-9 text-center rounded-lg bg-amber-500/15 border border-amber-400/70 text-amber-300 focus:outline-none"
+              />
+              <span class="text-slate-400">=</span>
+              <input
+                id="subARes"
+                type="text"
+                inputmode="numeric"
+                maxlength="1"
+                placeholder="؟"
+                aria-label="ناتج الطرح الأول"
+                class="w-9 h-9 text-center rounded-lg bg-sky-500/15 border border-sky-400/70 text-sky-300 focus:outline-none"
+              />
+            </div>
+
+            <div class="flex items-center justify-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl p-2 text-sm sm:text-base font-black">
+              <span class="text-xs text-sky-300">أو</span>
+              <span id="subBFirst" class="text-white">٧</span>
+              <span class="text-sky-400">−</span>
+              <input
+                id="subBComp"
+                type="text"
+                inputmode="numeric"
+                maxlength="1"
+                placeholder="؟"
+                aria-label="تكملة العدد الأول في الطرح الثاني"
+                class="w-9 h-9 text-center rounded-lg bg-amber-500/15 border border-amber-400/70 text-amber-300 focus:outline-none"
+              />
+              <span class="text-slate-400">=</span>
+              <input
+                id="subBRes"
+                type="text"
+                inputmode="numeric"
+                maxlength="1"
+                placeholder="؟"
+                aria-label="ناتج الطرح الثاني"
+                class="w-9 h-9 text-center rounded-lg bg-sky-500/15 border border-sky-400/70 text-sky-300 focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- شرح مبسط وقصصي يظهر عند الطلب أو التحقق -->
+        <div id="storyGuideBox" class="hidden bg-slate-950/90 border border-sky-400/35 rounded-2xl p-4 text-xs sm:text-sm text-slate-200 leading-relaxed space-y-1.5"></div>
+
+        <!-- قسم الاختبار النهائي المكوّن من ٥ جمل -->
+        <div id="finalExamPanel" class="hidden bg-slate-900/95 border-2 border-amber-400/70 rounded-3xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="text-base sm:text-xl font-black text-amber-300">📝 الاختبار النهائي (٥ جمل)</h2>
+              <p class="text-xs text-slate-300 font-bold">إشراف المعلمة: فاطمة شنيمر • اكتب الناتج بالأرقام الشرقية</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="examProgressBadge" class="bg-sky-500/20 border border-sky-400/50 text-sky-200 px-3 py-1 rounded-full text-xs font-black">
+                السؤال ١ من ٥
+              </span>
+              <button id="exitExamBtn" type="button" class="game-btn btn-neutral-3d py-1 px-2.5 rounded-xl text-xs font-bold">
+                عودة للتدريب
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-center space-y-3">
+            <div id="examSpecialTag" class="hidden inline-block bg-amber-500/20 border border-amber-400/60 text-amber-200 px-3 py-0.5 rounded-full text-xs font-black">
+              ⚡ حالة خاصة
+            </div>
+            <div id="examQuestionText" class="text-2xl sm:text-4xl font-black text-white"></div>
+
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <span class="text-sm font-bold text-slate-300">الناتج:</span>
+              <input
+                id="examAnswerInput"
+                type="text"
+                inputmode="numeric"
+                maxlength="2"
+                placeholder="؟"
+                aria-label="إجابة سؤال الاختبار"
+                class="w-24 h-12 text-center text-2xl font-black rounded-2xl bg-emerald-500/15 border-2 border-emerald-400 text-emerald-300 focus:outline-none focus:border-emerald-200"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button id="submitExamStepBtn" type="button" class="game-btn btn-emerald-3d py-2.5 px-6 rounded-2xl text-xs sm:text-sm font-black">
+              تحقق وانتقل للتالي
+            </button>
+          </div>
+        </div>
+
+        <!-- شهادة التقدير التفاعلية المناسبة للجنسين -->
+        <div id="certificateBox" class="hidden bg-gradient-to-b from-amber-950/50 via-slate-900 to-slate-950 border-2 border-amber-400 rounded-3xl p-4 sm:p-7 text-center space-y-4 shadow-2xl">
+          <div class="text-3xl sm:text-4xl">🏅✨</div>
+          <p class="text-xs sm:text-sm font-extrabold text-amber-300 tracking-wide">
+            شهادة إتمام وإتقان • طريقة التكملة للعشرة (الصف الثالث الابتدائي)
+          </p>
+          <h3 class="text-xl sm:text-2xl font-black text-white">
+            شهادة شكر وتقدير
+          </h3>
+
+          <div class="max-w-md mx-auto flex flex-col sm:flex-row items-center justify-center gap-2">
+            <input
+              id="studentNameInput"
+              type="text"
+              maxlength="40"
+              placeholder="اكتب اسم الطالب أو الطالبة هنا..."
+              aria-label="اسم الطالب أو الطالبة"
+              class="w-full sm:flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-amber-400/60 text-white text-xs sm:text-sm font-bold text-center focus:outline-none focus:border-amber-300"
+            />
+            <button id="updateCertNameBtn" type="button" class="game-btn btn-gold-3d px-4 py-2 rounded-xl text-xs font-black w-full sm:w-auto">
+              تحديث الاسم بالشهادة
+            </button>
+          </div>
+
+          <p id="certificateBodyText" class="text-xs sm:text-base text-slate-200 font-bold leading-relaxed max-w-2xl mx-auto"></p>
+
+          <div class="pt-2 border-t border-amber-400/25 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm font-extrabold text-amber-200 max-w-xl mx-auto">
+            <span>المعلمة: فاطمة شنيمر</span>
+            <span id="certificateScoreText"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            <button id="retakeExamBtn" type="button" class="game-btn btn-sky-3d py-2 px-5 rounded-2xl text-xs font-black">
+              إعادة الاختبار النهائي
+            </button>
+            <button id="backToGameFromCertBtn" type="button" class="game-btn btn-neutral-3d py-2 px-4 rounded-2xl text-xs font-black">
+              العودة إلى اللعبة
+            </button>
+          </div>
+        </div>
+
+        <!-- أزرار التحكم -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+          <button id="guideBtn" type="button" class="game-btn btn-neutral-3d py-2.5 px-4 rounded-2xl text-xs sm:text-sm font-black text-amber-300">
+            💡 شرح الخطوات
+          </button>
+          <button id="checkBtn" type="button" class="game-btn btn-emerald-3d py-2.5 px-6 rounded-2xl text-xs sm:text-base font-black">
+            ✅ تحقق من الحل
+          </button>
+          <button id="nextBtn" type="button" class="game-btn btn-sky-3d py-2.5 px-5 rounded-2xl text-xs sm:text-base font-black">
+            ⬅️ الجملة التالية
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="mt-5 text-center text-xs text-slate-400">
+      طريقة التكملة للعشرة • مدخل «كم باقي وتصير عشرة؟» للصف الثالث الابتدائي
+    </footer>
+  </div>
+
+  <script>
+    // تحويل الأرقام إلى الأرقام الشرقية العربية (٠-٩)
+    function toEastern(value) {
+      const eastern = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+      return String(value).replace(/[0-9]/g, (d) => eastern[Number(d)]);
+    }
+
+    // قراءة الأرقام الشرقية أو الغربية كعدد صحيح
+    function parseNum(raw) {
+      if (raw === null || raw === undefined) return NaN;
+      const cleaned = String(raw)
+        .trim()
+        .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+        .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776));
+      if (cleaned === '' || !/^-?\d+$/.test(cleaned)) return NaN;
+      return parseInt(cleaned, 10);
+    }
+
+    // الجمل العشر المطلوبة مرتبة بحيث تبدأ الجلسة الافتراضية بـ ٨×٧ كمدخل سهل قبل التدرج والحالات الخاصة
+    const PAIRS = [
+      { id: '7x8', a: 8, b: 7, product: 56, isSpecial: false },
+      { id: '6x6', a: 6, b: 6, product: 36, isSpecial: true },
+      { id: '6x7', a: 6, b: 7, product: 42, isSpecial: true },
+      { id: '6x8', a: 6, b: 8, product: 48, isSpecial: false },
+      { id: '6x9', a: 6, b: 9, product: 54, isSpecial: false },
+      { id: '7x7', a: 7, b: 7, product: 49, isSpecial: false },
+      { id: '7x9', a: 7, b: 9, product: 63, isSpecial: false },
+      { id: '8x8', a: 8, b: 8, product: 64, isSpecial: false },
+      { id: '8x9', a: 8, b: 9, product: 72, isSpecial: false },
+      { id: '9x9', a: 9, b: 9, product: 81, isSpecial: false }
+    ];
+
+    const state = {
+      index: 0,
+      stars: 0,
+      sound: true,
+      guideOpen: false,
+      audioCtx: null,
+      examActive: false,
+      examQuestions: [],
+      examStep: 0,
+      examCorrectCount: 0
+    };
+
+    const ui = {
+      starsCount: document.getElementById('starsCount'),
+      soundBtn: document.getElementById('soundBtn'),
+      startExamBtn: document.getElementById('startExamBtn'),
+      starterGuideBtn: document.getElementById('starterGuideBtn'),
+      randomBtn: document.getElementById('randomBtn'),
+      pairButtons: document.getElementById('pairButtons'),
+      feedbackBox: document.getElementById('feedbackBox'),
+      specialAlert: document.getElementById('specialAlert'),
+      factorA: document.getElementById('factorA'),
+      factorB: document.getElementById('factorB'),
+      inputCompA: document.getElementById('inputCompA'),
+      inputCompB: document.getElementById('inputCompB'),
+      compTimesBadge: document.getElementById('compTimesBadge'),
+      inputOnes: document.getElementById('inputOnes'),
+      inputTens: document.getElementById('inputTens'),
+      carryBadge: document.getElementById('carryBadge'),
+      subAFirst: document.getElementById('subAFirst'),
+      subAComp: document.getElementById('subAComp'),
+      subARes: document.getElementById('subARes'),
+      subBFirst: document.getElementById('subBFirst'),
+      subBComp: document.getElementById('subBComp'),
+      subBRes: document.getElementById('subBRes'),
+      storyGuideBox: document.getElementById('storyGuideBox'),
+      finalExamPanel: document.getElementById('finalExamPanel'),
+      exitExamBtn: document.getElementById('exitExamBtn'),
+      examProgressBadge: document.getElementById('examProgressBadge'),
+      examSpecialTag: document.getElementById('examSpecialTag'),
+      examQuestionText: document.getElementById('examQuestionText'),
+      examAnswerInput: document.getElementById('examAnswerInput'),
+      submitExamStepBtn: document.getElementById('submitExamStepBtn'),
+      certificateBox: document.getElementById('certificateBox'),
+      studentNameInput: document.getElementById('studentNameInput'),
+      updateCertNameBtn: document.getElementById('updateCertNameBtn'),
+      certificateBodyText: document.getElementById('certificateBodyText'),
+      certificateScoreText: document.getElementById('certificateScoreText'),
+      retakeExamBtn: document.getElementById('retakeExamBtn'),
+      backToGameFromCertBtn: document.getElementById('backToGameFromCertBtn'),
+      guideBtn: document.getElementById('guideBtn'),
+      checkBtn: document.getElementById('checkBtn'),
+      nextBtn: document.getElementById('nextBtn')
+    };
+
+    function calcPair(pair) {
+      const compA = 10 - pair.a;
+      const compB = 10 - pair.b;
+      const compProduct = compA * compB;
+      const ones = compProduct % 10;
+      const carry = Math.floor(compProduct / 10);
+      const diff = pair.a - compB;
+      const tens = diff + carry;
+      return { compA, compB, compProduct, ones, carry, diff, tens };
+    }
+
+    function beep(kind) {
+      if (!state.sound) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!state.audioCtx) state.audioCtx = new AudioCtx();
+        const ctx = state.audioCtx;
+        if (ctx.state === 'suspended') ctx.resume();
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+
+        if (kind === 'win') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.13, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        } else if (kind === 'try') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.2);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      } catch (e) {
+        // تجاهل خطأ الصوت إن لم يكن مسموحاً به
+      }
+    }
+
+    function setFeedback(msg, type) {
+      ui.feedbackBox.classList.remove(
+        'hidden',
+        'bg-emerald-500/20', 'border-emerald-400', 'text-emerald-200',
+        'bg-rose-500/20', 'border-rose-400', 'text-rose-200',
+        'bg-sky-500/20', 'border-sky-400', 'text-sky-200'
+      );
+      if (type === 'win') {
+        ui.feedbackBox.classList.add('bg-emerald-500/20', 'border-emerald-400', 'text-emerald-200');
+      } else if (type === 'try') {
+        ui.feedbackBox.classList.add('bg-rose-500/20', 'border-rose-400', 'text-rose-200');
+      } else {
+        ui.feedbackBox.classList.add('bg-sky-500/20', 'border-sky-400', 'text-sky-200');
+      }
+      ui.feedbackBox.textContent = toEastern(msg);
+    }
+
+    function hideFeedback() {
+      ui.feedbackBox.classList.add('hidden');
+      ui.feedbackBox.textContent = '';
+    }
+
+    function renderGuideText() {
+      const pair = PAIRS[state.index];
+      const info = calcPair(pair);
+
+      const line1 = `١. كم باقي وتصير عشرة؟ العدد ${pair.a} ينقصه ${info.compA}، والعدد ${pair.b} ينقصه ${info.compB}.`;
+      const line2 = pair.isSpecial
+        ? `٢. جسر الآحاد: نضرب ${info.compA} × ${info.compB} = ${info.compProduct}؛ لأن الناتج من رقمين نضع ${info.ones} في الآحاد ونرفع ${info.carry} للعشرات.`
+        : `٢. جسر الآحاد: نضرب ${info.compA} × ${info.compB} = ${info.compProduct} ونضعها في خانة الآحاد.`;
+      const line3 = pair.isSpecial
+        ? `٣. جسر العشرات: نطرح بالمقلوب ${pair.a} − ${info.compB} = ${info.diff}، ثم نضيف ${info.carry} الزيادة ليصبح في العشرات: ${info.diff} + ${info.carry} = ${info.tens}.`
+        : `٣. جسر العشرات: نطرح بالمقلوب ${pair.a} − ${info.compB} = ${info.diff} (أو ${pair.b} − ${info.compA} = ${info.diff}) ونضع ${info.tens} في العشرات.`;
+      const line4 = `٤. نقرأ الناتج على اليسار (الآحاد يميناً والعشرات يساراً): ${pair.product}.`;
+
+      ui.storyGuideBox.innerHTML = [line1, line2, line3, line4]
+        .map((txt) => `<p class="font-bold">${toEastern(txt)}</p>`)
+        .join('');
+    }
+
+    function renderPairButtons() {
+      ui.pairButtons.innerHTML = '';
+      PAIRS.forEach((pair, idx) => {
+        const active = idx === state.index;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = toEastern(`${pair.a}×${pair.b}${pair.isSpecial ? ' ⚡' : ''}`);
+        btn.className = [
+          'game-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black',
+          active
+            ? 'btn-gold-3d ring-2 ring-amber-200'
+            : pair.isSpecial
+              ? 'bg-amber-500/15 border border-amber-400/50 text-amber-200'
+              : 'bg-slate-900 border border-slate-700 text-slate-200'
+        ].join(' ');
+        btn.addEventListener('click', () => {
+          beep('click');
+          loadPair(idx);
+        });
+        ui.pairButtons.appendChild(btn);
+      });
+    }
+
+    function updateCompBadge() {
+      const a = parseNum(ui.inputCompA.value);
+      const b = parseNum(ui.inputCompB.value);
+      if (!Number.isNaN(a) && !Number.isNaN(b)) {
+        const prod = a * b;
+        ui.compTimesBadge.textContent = toEastern(prod >= 10 ? `${prod} ← آحاد ${prod % 10}` : `${prod} للآحاد`);
+      } else {
+        ui.compTimesBadge.textContent = '× للآحاد';
+      }
+    }
+
+    function loadPair(idx) {
+      state.index = (idx + PAIRS.length) % PAIRS.length;
+      const pair = PAIRS[state.index];
+      const info = calcPair(pair);
+
+      ui.factorA.textContent = toEastern(pair.a);
+      ui.factorB.textContent = toEastern(pair.b);
+      ui.subAFirst.textContent = toEastern(pair.a);
+      ui.subBFirst.textContent = toEastern(pair.b);
+
+      [ui.inputCompA, ui.inputCompB, ui.inputOnes, ui.inputTens, ui.subAComp, ui.subARes, ui.subBComp, ui.subBRes]
+        .forEach((inp) => { inp.value = ''; });
+      ui.compTimesBadge.textContent = '× للآحاد';
+
+      if (pair.isSpecial) {
+        ui.specialAlert.classList.remove('hidden');
+        ui.specialAlert.textContent = toEastern(
+          `⚡ حالة خاصة (${pair.a}×${pair.b}): ضرب الباقي للعشرة ${info.compA}×${info.compB}=${info.compProduct} يعطي رقمين؛ نضع ${info.ones} في الآحاد ونضيف ${info.carry} إلى ناتج الطرح للعشرات!`
+        );
+        ui.carryBadge.classList.remove('hidden');
+        ui.carryBadge.textContent = toEastern(`+ ${info.carry} زيادة للعشرات = ${info.tens}`);
+      } else {
+        ui.specialAlert.classList.add('hidden');
+        ui.specialAlert.textContent = '';
+        ui.carryBadge.classList.add('hidden');
+        ui.carryBadge.textContent = '';
+      }
+
+      renderPairButtons();
+      renderGuideText();
+      hideFeedback();
+    }
+
+    function formatEasternField(input) {
+      const parsed = parseNum(input.value);
+      if (!Number.isNaN(parsed)) {
+        input.value = toEastern(parsed);
+      } else if (input.value !== '') {
+        input.value = toEastern(input.value);
+      }
+    }
+
+    [ui.inputCompA, ui.inputCompB].forEach((inp) => {
+      inp.addEventListener('input', () => {
+        formatEasternField(inp);
+        updateCompBadge();
+      });
+    });
+
+    [ui.inputOnes, ui.inputTens, ui.subAComp, ui.subARes, ui.subBComp, ui.subBRes].forEach((inp) => {
+      inp.addEventListener('input', () => formatEasternField(inp));
+    });
+
+    ui.checkBtn.addEventListener('click', () => {
+      const pair = PAIRS[state.index];
+      const info = calcPair(pair);
+
+      const uOnes = parseNum(ui.inputOnes.value);
+      const uTens = parseNum(ui.inputTens.value);
+      const uCompA = parseNum(ui.inputCompA.value);
+      const uCompB = parseNum(ui.inputCompB.value);
+
+      const s1C = parseNum(ui.subAComp.value);
+      const s1R = parseNum(ui.subARes.value);
+      const s2C = parseNum(ui.subBComp.value);
+      const s2R = parseNum(ui.subBRes.value);
+
+      if (Number.isNaN(uOnes) || Number.isNaN(uTens)) {
+        beep('try');
+        ui.inputOnes.classList.add('shake-soft');
+        ui.inputTens.classList.add('shake-soft');
+        setTimeout(() => {
+          ui.inputOnes.classList.remove('shake-soft');
+          ui.inputTens.classList.remove('shake-soft');
+        }, 400);
+        setFeedback('اكتب رقم الآحاد في اليمين ورقم العشرات في اليسار.', 'try');
+        return;
+      }
+
+      const compOk = (Number.isNaN(uCompA) && Number.isNaN(uCompB)) || (uCompA === info.compA && uCompB === info.compB);
+      const hasS1 = !Number.isNaN(s1C) || !Number.isNaN(s1R);
+      const hasS2 = !Number.isNaN(s2C) || !Number.isNaN(s2R);
+      const s1Ok = s1C === info.compB && s1R === info.diff;
+      const s2Ok = s2C === info.compA && s2R === info.diff;
+      const subOk = (!hasS1 && !hasS2) || (hasS1 && s1Ok) || (hasS2 && s2Ok);
+
+      if (uOnes === info.ones && uTens === info.tens && compOk && subOk) {
+        beep('win');
+        const earned = pair.isSpecial ? 3 : 2;
+        state.stars += earned;
+        ui.starsCount.textContent = toEastern(state.stars);
+
+        ui.inputCompA.value = toEastern(info.compA);
+        ui.inputCompB.value = toEastern(info.compB);
+        ui.subAComp.value = toEastern(info.compB);
+        ui.subARes.value = toEastern(info.diff);
+        ui.subBComp.value = toEastern(info.compA);
+        ui.subBRes.value = toEastern(info.diff);
+        updateCompBadge();
+
+        state.guideOpen = true;
+        ui.storyGuideBox.classList.remove('hidden');
+        ui.guideBtn.textContent = '🙈 إخفاء الشرح';
+        setFeedback(`ممتاز! ${pair.a} × ${pair.b} = ${pair.product} (+${earned} نجوم)`, 'win');
+      } else {
+        beep('try');
+        ui.inputOnes.classList.add('shake-soft');
+        ui.inputTens.classList.add('shake-soft');
+        setTimeout(() => {
+          ui.inputOnes.classList.remove('shake-soft');
+          ui.inputTens.classList.remove('shake-soft');
+        }, 400);
+        state.guideOpen = true;
+        ui.storyGuideBox.classList.remove('hidden');
+        ui.guideBtn.textContent = '🙈 إخفاء الشرح';
+        setFeedback('قريب جداً! راجع الخطوات الموضحة بالأسفل وحاول مرة أخرى.', 'try');
+      }
+    });
+
+    ui.guideBtn.addEventListener('click', () => {
+      beep('click');
+      state.guideOpen = !state.guideOpen;
+      ui.storyGuideBox.classList.toggle('hidden', !state.guideOpen);
+      ui.guideBtn.textContent = state.guideOpen ? '🙈 إخفاء الشرح' : '💡 شرح الخطوات';
+    });
+
+    ui.nextBtn.addEventListener('click', () => {
+      beep('click');
+      loadPair(state.index + 1);
+    });
+
+    ui.starterGuideBtn.addEventListener('click', () => {
+      beep('click');
+      loadPair(0);
+      setFeedback('بدأنا بـ ٨×٧ لأن ناتج ضرب الباقي للعشرة رقم واحد واضح!', 'info');
+    });
+
+    ui.randomBtn.addEventListener('click', () => {
+      beep('click');
+      let next = Math.floor(Math.random() * PAIRS.length);
+      if (next === state.index && PAIRS.length > 1) next = (next + 1) % PAIRS.length;
+      loadPair(next);
+    });
+
+    ui.soundBtn.addEventListener('click', () => {
+      state.sound = !state.sound;
+      ui.soundBtn.textContent = state.sound ? '🔊' : '🔇';
+      if (state.sound) beep('click');
+    });
+
+    /**
+     * بناء اختبار نهائي من ٥ جمل يشمل الحالات الخاصة وجمل الضرب المتنوعة
+     */
+    function buildExamQuestions() {
+      const specialPool = PAIRS.filter((p) => p.isSpecial);
+      const regularPool = PAIRS.filter((p) => !p.isSpecial).slice().sort(() => Math.random() - 0.5);
+      const selected = [...specialPool, ...regularPool.slice(0, 3)].sort(() => Math.random() - 0.5);
+      return selected.slice(0, 5);
+    }
+
+    function renderExamQuestion() {
+      const q = state.examQuestions[state.examStep];
+      if (!q) return;
+      ui.examProgressBadge.textContent = toEastern(`السؤال ${state.examStep + 1} من ٥`);
+      ui.examQuestionText.textContent = toEastern(`${q.a} × ${q.b} = ؟`);
+      ui.examAnswerInput.value = '';
+      ui.examAnswerInput.focus();
+
+      if (q.isSpecial) {
+        ui.examSpecialTag.classList.remove('hidden');
+      } else {
+        ui.examSpecialTag.classList.add('hidden');
+      }
+    }
+
+    function startFinalExam() {
+      beep('click');
+      state.examActive = true;
+      state.examQuestions = buildExamQuestions();
+      state.examStep = 0;
+      state.examCorrectCount = 0;
+      ui.certificateBox.classList.add('hidden');
+      ui.finalExamPanel.classList.remove('hidden');
+      hideFeedback();
+      renderExamQuestion();
+    }
+
+    function renderCertificate() {
+      const rawName = (ui.studentNameInput.value || '').trim();
+      const displayName = rawName || 'المتعلم / المتعلمة';
+      ui.certificateBodyText.textContent = toEastern(
+        `تُمنح هذه الشهادة للطالب / الطالبة (${displayName}) تقديراً لإتمام الاختبار النهائي في طريقة التكملة للعشرة لجدول الضرب من ٦×٦ إلى ٩×٩ (بما في ذلك الحالتين الخاصتين ٦×٦ و ٦×٧) بكل تميز واجتهاد.`
+      );
+      ui.certificateScoreText.textContent = toEastern(
+        `نتيجة الاختبار: ${state.examCorrectCount} من ٥ إجابات صحيحة`
+      );
+    }
+
+    ui.startExamBtn.addEventListener('click', startFinalExam);
+
+    ui.retakeExamBtn.addEventListener('click', startFinalExam);
+
+    ui.exitExamBtn.addEventListener('click', () => {
+      beep('click');
+      state.examActive = false;
+      ui.finalExamPanel.classList.add('hidden');
+      hideFeedback();
+    });
+
+    ui.backToGameFromCertBtn.addEventListener('click', () => {
+      beep('click');
+      ui.certificateBox.classList.add('hidden');
+      state.examActive = false;
+      hideFeedback();
+    });
+
+    ui.examAnswerInput.addEventListener('input', () => {
+      formatEasternField(ui.examAnswerInput);
+    });
+
+    ui.submitExamStepBtn.addEventListener('click', () => {
+      const q = state.examQuestions[state.examStep];
+      const userAns = parseNum(ui.examAnswerInput.value);
+
+      if (Number.isNaN(userAns)) {
+        beep('try');
+        ui.examAnswerInput.classList.add('shake-soft');
+        setTimeout(() => ui.examAnswerInput.classList.remove('shake-soft'), 380);
+        setFeedback('اكتب ناتج الضرب أولاً ثم اضغط تحقق وانتقل للتالي.', 'try');
+        return;
+      }
+
+      if (userAns === q.product) {
+        beep('win');
+        state.examCorrectCount += 1;
+        state.stars += 2;
+        ui.starsCount.textContent = toEastern(state.stars);
+        setFeedback(`إجابة صحيحة! ${q.a} × ${q.b} = ${q.product}`, 'win');
+      } else {
+        beep('try');
+        setFeedback(`الإجابة الصحيحة لـ ${q.a} × ${q.b} هي ${q.product}.`, 'try');
+      }
+
+      state.examStep += 1;
+      if (state.examStep < state.examQuestions.length) {
+        renderExamQuestion();
+      } else {
+        ui.finalExamPanel.classList.add('hidden');
+        ui.certificateBox.classList.remove('hidden');
+        renderCertificate();
+      }
+    });
+
+    ui.updateCertNameBtn.addEventListener('click', () => {
+      beep('click');
+      renderCertificate();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPair(0);
+    });
+  </script>
+</body>
+</html>
